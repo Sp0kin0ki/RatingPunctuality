@@ -7,6 +7,7 @@ distributor:
       protocols:
         http:
         grpc:
+          endpoint: 0.0.0.0:4317
 
 ingester:
   trace_idle_period: 10s
@@ -21,9 +22,9 @@ storage:
   trace:
     backend: local
     local:
-      path: /tmp/tempo/blocks
+      path: /var/tempo/blocks
     wal:
-      path: /tmp/tempo/wal
+      path: /var/tempo/wal
 
 query_frontend:
   search:
@@ -37,6 +38,6 @@ metrics_generator:
     external_labels:
       source: tempo
   storage:
-    path: /tmp/tempo/generator/wal
+    path: /var/tempo/generator/wal
   traces_storage:
-    path: /tmp/tempo/generator/traces
+    path: /var/tempo/generator/traces

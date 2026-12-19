@@ -4,8 +4,6 @@ import org.springframework.http.HttpRequest;
 import org.springframework.http.client.ClientHttpRequestExecution;
 import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.ClientHttpResponse;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.client.OAuth2AuthorizeRequest;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
@@ -25,14 +23,9 @@ public class OAuth2ClientHttpRequestInterceptor implements ClientHttpRequestInte
     public ClientHttpResponse intercept(HttpRequest request, byte[] body,
                                         ClientHttpRequestExecution execution) throws IOException {
 
-        Authentication principal = SecurityContextHolder.getContext().getAuthentication();
-        if (principal == null) {
-            principal = new AnonymousAuthentication();
-        }
-
         OAuth2AuthorizeRequest authorizeRequest = OAuth2AuthorizeRequest
                 .withClientRegistrationId("recommendation-client")
-                .principal(principal)
+                .principal("library-service")
                 .build();
 
         OAuth2AuthorizedClient authorizedClient = manager.authorize(authorizeRequest);
@@ -43,17 +36,5 @@ public class OAuth2ClientHttpRequestInterceptor implements ClientHttpRequestInte
         }
 
         return execution.execute(request, body);
-    }
-
-    private static class AnonymousAuthentication implements Authentication {
-        @Override public String getName() { return "anonymous"; }
-        @Override public Object getCredentials() { return ""; }
-        @Override public Object getDetails() { return null; }
-        @Override public Object getPrincipal() { return "anonymous"; }
-        @Override public boolean isAuthenticated() { return true; }
-        @Override public void setAuthenticated(boolean isAuthenticated) {}
-        @Override public java.util.Collection<? extends org.springframework.security.core.GrantedAuthority> getAuthorities() {
-            return java.util.Collections.emptyList();
-        }
     }
 }

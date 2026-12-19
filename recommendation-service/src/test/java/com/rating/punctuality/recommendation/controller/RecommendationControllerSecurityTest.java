@@ -12,6 +12,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
+        "spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,"
+                + "org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration",
         "spring.security.oauth2.resourceserver.jwt.jwk-set-uri=http://localhost:65535/unused"
 })
 @AutoConfigureMockMvc

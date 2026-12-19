@@ -1,6 +1,7 @@
 HELP.md
 target/
-.mvn/wrapper
+/.mvn/wrapper/*
+!/.mvn/wrapper/maven-wrapper.properties
 !**/src/main/**/target/
 !**/src/test/**/target/
 
@@ -19,6 +20,9 @@ target/
 *.iml
 *.ipr
 application.yml
+!/gateway-service/src/main/resources/application.yml
+!/library-service/src/main/resources/application.yml
+!/recommendation-service/src/main/resources/application.yml
 
 ### NetBeans ###
 /nbproject/private/
@@ -33,3 +37,4 @@ build/
 ### VS Code ###
 .vscode/
 logs/
+runtime-logs/

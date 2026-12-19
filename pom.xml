@@ -16,6 +16,7 @@
 	<description>Rating Punctuality on Java - Multi-module project</description>
 	
 	<modules>
+		<module>flight-events-contract</module>
 		<module>library-service</module>
 		<module>gateway-service</module>
 		<module>recommendation-service</module>

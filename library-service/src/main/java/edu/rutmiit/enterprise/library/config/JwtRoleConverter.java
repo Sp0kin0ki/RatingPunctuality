@@ -1,35 +1,31 @@
 package edu.rutmiit.enterprise.library.config;
 
 import org.springframework.core.convert.converter.Converter;
-import org.springframework.security.oauth2.jwt.MappedJwtClaimSetConverter;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Locale;
+import java.util.Map;
 
-public class JwtRoleConverter implements Converter<Map<String, Object>, Map<String, Object>> {
+public class JwtRoleConverter implements Converter<Jwt, Collection<GrantedAuthority>> {
 
-    private final MappedJwtClaimSetConverter delegate = MappedJwtClaimSetConverter.withDefaults(Collections.emptyMap());
+    private final JwtGrantedAuthoritiesConverter scopes = new JwtGrantedAuthoritiesConverter();
 
     @Override
-    public Map<String, Object> convert(Map<String, Object> claims) {
-        Map<String, Object> convertedClaims = this.delegate.convert(claims);
-
-        Object realmAccess = convertedClaims.get("realm_access");
-        if (realmAccess instanceof Map) {
-            @SuppressWarnings("unchecked")
-            Map<String, Object> realmMap = (Map<String, Object>) realmAccess;
-            Object roles = realmMap.get("roles");
-            
-            if (roles instanceof Collection) {
-                @SuppressWarnings("unchecked")
-                Collection<String> rolesList = (Collection<String>) roles;
-                List<String> authorities = rolesList.stream()
-                        .map(role -> "ROLE_" + role.toUpperCase())
-                        .collect(Collectors.toList());
-                convertedClaims.put("scope", authorities);
+    public Collection<GrantedAuthority> convert(Jwt jwt) {
+        var authorities = new ArrayList<>(scopes.convert(jwt));
+        if (jwt.getClaims().get("realm_access") instanceof Map<?, ?> realm
+                && realm.get("roles") instanceof Collection<?> roles) {
+            for (Object role : roles) {
+                if (role instanceof String name) {
+                    authorities.add(new SimpleGrantedAuthority("ROLE_" + name.toUpperCase(Locale.ROOT)));
+                }
             }
         }
-
-        return convertedClaims;
+        return authorities;
     }
 }

@@ -1,0 +1,93 @@
+asyncapi: '3.0.0'
+info:
+  title: Rating Punctuality Flight Created
+  version: '1.0.0'
+servers:
+  local:
+    host: '127.0.0.1:5672'
+    protocol: amqp
+channels:
+  flightCreatedPublished:
+    address: flight.created.v1
+    servers:
+      - $ref: '#/servers/local'
+    messages:
+      flightCreated:
+        $ref: '#/components/messages/flightCreated'
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: flights.domain.v1
+          type: topic
+          durable: true
+          autoDelete: false
+          vhost: /
+        bindingVersion: '0.3.0'
+  flightCreatedReceived:
+    address: recommendation.flight.created.v1
+    servers:
+      - $ref: '#/servers/local'
+    messages:
+      flightCreated:
+        $ref: '#/components/messages/flightCreated'
+    bindings:
+      amqp:
+        is: queue
+        queue:
+          name: recommendation.flight.created.v1
+          durable: true
+          exclusive: false
+          autoDelete: false
+          vhost: /
+        bindingVersion: '0.3.0'
+operations:
+  publishFlightCreated:
+    action: send
+    channel:
+      $ref: '#/channels/flightCreatedPublished'
+  recordFlightCreation:
+    action: receive
+    channel:
+      $ref: '#/channels/flightCreatedReceived'
+components:
+  messages:
+    flightCreated:
+      name: FlightCreated
+      contentType: application/json
+      correlationId:
+        location: '$message.payload#/eventId'
+      payload:
+        type: object
+        required: [eventId, eventType, eventVersion, occurredAt, data]
+        properties:
+          eventId:
+            type: string
+            format: uuid
+          eventType:
+            type: string
+            enum: [flight.created]
+          eventVersion:
+            type: integer
+            enum: [1]
+          occurredAt:
+            type: string
+            format: date-time
+          data:
+            type: object
+            required: [flightId, flightNumber, departureAirport, arrivalAirport]
+            properties:
+              flightId:
+                type: integer
+                format: int64
+                minimum: 1
+              flightNumber:
+                type: string
+                pattern: '\S'
+                maxLength: 255
+              departureAirport:
+                type: string
+                pattern: '^[A-Z]{3}$'
+              arrivalAirport:
+                type: string
+                pattern: '^[A-Z]{3}$'

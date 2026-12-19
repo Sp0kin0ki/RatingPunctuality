@@ -42,7 +42,11 @@ public class RequestIdFilter implements GlobalFilter, Ordered {
                 .request(mutatedRequest)
                 .build();
 
-        mutatedExchange.getResponse().getHeaders().set(REQUEST_ID_HEADER, requestId);
+        // The gateway copies downstream headers before committing the response.
+        mutatedExchange.getResponse().beforeCommit(() -> {
+            mutatedExchange.getResponse().getHeaders().set(REQUEST_ID_HEADER, requestId);
+            return Mono.empty();
+        });
 
         return chain.filter(mutatedExchange)
                 .contextWrite(ctx -> ctx.put(MDC_REQUEST_ID_KEY, requestId))
